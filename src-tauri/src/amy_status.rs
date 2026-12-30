@@ -221,7 +221,7 @@ impl SideloadingStorage for PrefixedStorage {
     fn retrieve_data(&self, key: &str) -> Result<Option<Vec<u8>>, Report> {
         self.inner.retrieve_data(&self.key(key))
     }
-    fn delete(&self, key: &str) -> Result<(), Report> {
+    fn delete(&self, key: &str) -> Result<bool, Report> {
         self.inner.delete(&self.key(key))
     }
 }
@@ -343,7 +343,7 @@ where
                     prefix: format!("amy-ani:{host}:"),
                 })
             };
-            let provider = RemoteV3AnisetteProvider::default()?
+            let provider = RemoteV3AnisetteProvider::default_provider()?
                 .set_serial_number("0".to_string())
                 .set_storage(storage)
                 .set_client_info_override(profile.client_info())
