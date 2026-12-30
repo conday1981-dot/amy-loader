@@ -83,6 +83,15 @@ impl ClientProfile {
 /// Default order. The first entry is the identity the current iloader engine
 /// (2.4.2) uses.
 pub const PROFILES: &[ClientProfile] = &[
+    // iloader v2.4.8's identity (its fix for -20970, Dec 2026): tried first.
+    ClientProfile {
+        id: "mac-27.2",
+        label: "Newer Mac (macOS 27.2)",
+        client_info: Some((
+            "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+            "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0",
+        )),
+    },
     ClientProfile {
         id: "mac-10.12",
         label: "Older Mac (macOS 10.12)",
@@ -135,7 +144,9 @@ fn profile_order(app: &AppHandle) -> Vec<&'static ClientProfile> {
 /// first sign-in request (before the password is checked):
 /// -22410 "This action could not be completed. Try again." (AltServer, Feb
 /// 2026; iloader, 20 Nov 2026).
-const IDENTITY_REFUSED_CODES: &[i64] = &[-22410];
+/// -20970 "Your account information was entered incorrectly." (from 25 Dec 2026,
+/// for the old Mac identities; iloader v2.4.8 fixed it by changing identity).
+const IDENTITY_REFUSED_CODES: &[i64] = &[-22410, -20970];
 
 /// Why Apple turned an identity away, if it did.
 fn identity_refused(report: &Report) -> Option<String> {
@@ -846,7 +857,7 @@ mod tests {
     #[test]
     fn profiles_have_unique_ids_and_upstream_default_first() {
         let mut ids: Vec<_> = PROFILES.iter().map(|p| p.id).collect();
-        assert_eq!(ids[0], "mac-10.12");
+        assert_eq!(ids[0], "mac-27.2");
         ids.sort();
         ids.dedup();
         assert_eq!(ids.len(), PROFILES.len());
@@ -929,6 +940,14 @@ mod tests {
         let wrong = rootcause::report!(SideloadError::AuthWithMessage(-22406, "Incorrect".into()))
             .context("GrandSlam error during initial login request");
         assert_eq!(identity_refused(&wrong.into_dynamic()), None);
+
+        // -20970 at the init step: Apple turning the old identity away.
+        let entered = rootcause::report!(SideloadError::AuthWithMessage(
+            -20970,
+            "Your account information was entered incorrectly.".into()
+        ))
+        .context("GrandSlam error during initial login request");
+        assert_eq!(identity_refused(&entered.into_dynamic()).as_deref(), Some("error -20970"));
     }
 
     #[test]
