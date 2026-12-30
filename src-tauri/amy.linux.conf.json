@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AMY Loader",
+  "mainBinaryName": "AMY Loader",
+  "version": "1.2.6",
+  "identifier": "uk.amy.loader",
+  "app": {
+    "windows": [
+      {
+        "title": "A.M.Y Loader",
+        "width": 1040,
+        "height": 720,
+        "minHeight": 520,
+        "minWidth": 760,
+        "visible": false
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFOTQxRDMwRkNBREE5QjgKUldTNHFhMzhNQjJVYmhsYnp0UGQrUUFkOXVYZy9hSmx2UXRCdnM3UktFajYxTXN5NjJ4NjZPRUkK",
+      "endpoints": [
+        "https://amy-loader-updates.conday1981.workers.dev/latest.json"
+      ]
+    }
+  },
+  "bundle": {
+    "targets": [
+      "deb"
+    ],
+    "createUpdaterArtifacts": false,
+    "shortDescription": "A.M.Y Loader — sideload apps to your iPhones",
+    "copyright": "A.M.Y Loader by Con. Built on iloader by nab138 (MIT).",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "icon": [
+      "amy-icons/32x32.png",
+      "amy-icons/128x128.png",
+      "amy-icons/128x128@2x.png",
+      "amy-icons/icon.icns",
+      "amy-icons/icon.ico"
+    ]
+  },
+  "build": {
+    "beforeBuildCommand": "npm run build"
+  }
+}
