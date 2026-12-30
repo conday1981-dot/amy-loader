@@ -161,7 +161,6 @@ async fn run(
         .sign_app(
             app_path.clone(),
             Some(team.clone()),
-            true, // increased memory limit, as iloader does
             Some(progress.clone()),
             Some(&device.pairing),
             Some(&info.udid),
@@ -177,7 +176,7 @@ async fn run(
                 report.emit("sign", "Signing again with Apple Health switched on", SIGN, 0.5, (0, 0));
                 let _ = std::fs::remove_dir_all(&signed_path);
                 signed_path = sideloader
-                    .sign_app(app_path, Some(team), true, Some(progress), Some(&device.pairing), Some(&info.udid))
+                    .sign_app(app_path, Some(team), Some(progress), Some(&device.pairing), Some(&info.udid))
                     .await?
                     .0;
             }
